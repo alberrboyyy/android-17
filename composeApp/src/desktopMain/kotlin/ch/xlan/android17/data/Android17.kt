@@ -1,6 +1,7 @@
 package ch.xlan.android17.data
-
 import ch.xlan.android17.model.Business
+import ch.xlan.android17.model.Day
+import ch.xlan.android17.model.OpeningPeriod
 import ch.xlan.android17.model.Product
 import ch.xlan.android17.model.imageDataUri
 
@@ -14,6 +15,7 @@ fun android17(): Business = Business(
         picture = resourceImage("images/cinnamon-bun.jpg"),
         priceCents = 450,
     ),
+    openingHours = (Day.entries - Day.Sunday).map { OpeningPeriod(it, open = "07:00", close = "17:00") },
 )
 
 private fun resourceImage(path: String): String {

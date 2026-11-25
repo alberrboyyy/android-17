@@ -12,4 +12,5 @@ data class Business(
     @SerialName("Name") val name: String,
     @SerialName("Logo") val logo: String,
     @SerialName("Special") val special: Product,
+    @SerialName("OpeningHours") val openingHours: List<OpeningPeriod> = emptyList(),
 )

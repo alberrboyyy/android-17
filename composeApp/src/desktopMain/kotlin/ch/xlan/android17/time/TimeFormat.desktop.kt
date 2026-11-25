@@ -1,5 +1,7 @@
 package ch.xlan.android17.time
 
+import ch.xlan.android17.model.Day
+import ch.xlan.android17.model.WeekTime
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -14,3 +16,8 @@ actual fun formatTime(unixTimeStamp: Long): String =
 
 actual fun formatDate(unixTimeStamp: Long): String =
     dateFormatter.format(Instant.ofEpochSecond(unixTimeStamp))
+
+actual fun weekTime(unixTimeStamp: Long): WeekTime {
+    val local = Instant.ofEpochSecond(unixTimeStamp).atZone(zone)
+    return WeekTime(Day.entries[local.dayOfWeek.value - 1], local.hour * 60 + local.minute)
+}

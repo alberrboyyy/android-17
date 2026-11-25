@@ -45,7 +45,7 @@ fun App(
                 verticalArrangement = Arrangement.spacedBy(24.dp),
             ) {
                 ClockView(clock)
-                BusinessView(displayed)
+                BusinessView(displayed, clock)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(16.dp),

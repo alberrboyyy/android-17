@@ -39,6 +39,17 @@ class MqttTimeSource(private val config: MqttConfig, private val node: String) {
         client.disconnect()
     }
 
+    fun publish(topic: String, text: String) {
+        client.publishWith()
+            .topic(topic)
+            .qos(MqttQos.AT_MOST_ONCE)
+            .payload(text.toByteArray())
+            .send()
+            .whenComplete { _, error ->
+                if (error != null) System.err.println("Publication impossible sur $topic (${error.message}) : $text")
+            }
+    }
+
     private fun subscribe() {
         client.subscribeWith()
             .topicFilter(config.topic)

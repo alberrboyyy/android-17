@@ -8,23 +8,30 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import ch.xlan.android17.model.Business
 import ch.xlan.android17.model.formatPrice
+import ch.xlan.android17.model.hoursByDay
+import ch.xlan.android17.model.isOpenAt
+import ch.xlan.android17.time.ClockState
+import ch.xlan.android17.time.weekTime
 
 @Composable
-fun BusinessView(business: Business, modifier: Modifier = Modifier) {
+fun BusinessView(business: Business, clock: ClockState, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(24.dp)) {
         GridRow(
             image = { DataUriImage(business.logo, business.name, Modifier.fillMaxSize()) },
             text = {
                 Field(business.id)
                 Title(business.name)
+                if (business.openingHours.isNotEmpty()) OpeningHours(business, clock)
             },
         )
         GridRow(
@@ -40,6 +47,18 @@ fun BusinessView(business: Business, modifier: Modifier = Modifier) {
                 Title(business.special.name)
                 Field("Prix", formatPrice(business.special.priceCents))
             },
+        )
+    }
+}
+
+@Composable
+private fun OpeningHours(business: Business, clock: ClockState) {
+    if (clock is ClockState.Synced) {
+        val open = business.isOpenAt(weekTime(clock.unixTimeStamp))
+        Text(
+            if (open) "Ouvert" else "Fermé",
+            style = MaterialTheme.typography.subtitle1,
+            color = if (open) Color(0xFF2E7D32) else MaterialTheme.colors.error,
         )
     }
 }
