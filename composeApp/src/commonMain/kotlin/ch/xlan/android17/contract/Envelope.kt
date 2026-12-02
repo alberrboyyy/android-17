@@ -31,7 +31,7 @@ data class Envelope(
     fun isFor(node: String): Boolean = to == "*" || to == node
 
     companion object {
-        val TYPES = setOf("time", "log")
+        val TYPES = setOf("time", "log", "command")
     }
 }
 

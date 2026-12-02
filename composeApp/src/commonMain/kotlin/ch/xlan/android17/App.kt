@@ -31,6 +31,7 @@ import ch.xlan.android17.ui.ClockView
 fun App(
     business: Business,
     clock: ClockState,
+    coopStatus: String?,
     onExport: (Business) -> String,
     onImport: () -> String,
 ) {
@@ -45,6 +46,7 @@ fun App(
                 verticalArrangement = Arrangement.spacedBy(24.dp),
             ) {
                 ClockView(clock)
+                coopStatus?.let { Text("Coopérative : $it", style = MaterialTheme.typography.caption) }
                 BusinessView(displayed, clock)
                 Row(
                     modifier = Modifier.fillMaxWidth(),

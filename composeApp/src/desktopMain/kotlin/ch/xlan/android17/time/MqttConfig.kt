@@ -11,6 +11,7 @@ data class MqttConfig(
     val password: String,
     val topic: String,
     val logTopic: String,
+    val coopTopic: String,
 ) {
     companion object {
         fun load(): Result<MqttConfig> = runCatching {
@@ -23,6 +24,7 @@ data class MqttConfig(
                 password = value("MQTT_PASSWORD", "MQTT_PASS") ?: error("MQTT_PASSWORD missing"),
                 topic = value("MQTT_TOPIC") ?: "umddcmid3b/time",
                 logTopic = value("MQTT_LOG_TOPIC") ?: "umddcmid3b/log",
+                coopTopic = value("MQTT_COOP_TOPIC") ?: "umddcmid3b/coop",
             )
         }
 

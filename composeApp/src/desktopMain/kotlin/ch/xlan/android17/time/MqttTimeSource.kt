@@ -9,10 +9,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.UUID
+import java.util.concurrent.CompletableFuture
 
 class MqttTimeSource(private val config: MqttConfig, private val node: String) {
     private val _state = MutableStateFlow<ClockState>(ClockState.Connecting)
     val state: StateFlow<ClockState> = _state.asStateFlow()
+
+    private val listeners = mutableListOf<Pair<String, (String) -> Unit>>()
 
     private val client: Mqtt3AsyncClient = MqttClient.builder()
         .useMqttVersion3()
@@ -39,16 +42,19 @@ class MqttTimeSource(private val config: MqttConfig, private val node: String) {
         client.disconnect()
     }
 
-    fun publish(topic: String, text: String) {
+    fun listen(topic: String, onText: (String) -> Unit) {
+        listeners += topic to onText
+    }
+
+    fun publish(topic: String, text: String, qos: MqttQos = MqttQos.AT_MOST_ONCE): CompletableFuture<*> =
         client.publishWith()
             .topic(topic)
-            .qos(MqttQos.AT_MOST_ONCE)
+            .qos(qos)
             .payload(text.toByteArray())
             .send()
             .whenComplete { _, error ->
-                if (error != null) System.err.println("Publication impossible sur $topic (${error.message}) : $text")
+                if (error != null) System.err.println("Publication impossible sur $topic (${error.message}) : ${text.take(200)}")
             }
-    }
 
     private fun subscribe() {
         client.subscribeWith()
@@ -56,6 +62,13 @@ class MqttTimeSource(private val config: MqttConfig, private val node: String) {
             .qos(MqttQos.AT_MOST_ONCE)
             .callback(::onMessage)
             .send()
+        listeners.forEach { (topic, onText) ->
+            client.subscribeWith()
+                .topicFilter(topic)
+                .qos(MqttQos.AT_LEAST_ONCE)
+                .callback { onText(it.payloadAsBytes.decodeToString()) }
+                .send()
+        }
     }
 
     private fun onMessage(publish: Mqtt3Publish) {

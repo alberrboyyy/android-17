@@ -15,6 +15,7 @@ fun android17(): Business = Business(
         picture = resourceImage("images/cinnamon-bun.jpg"),
         priceCents = 450,
     ),
+    publicKey = loadPublicKey(),
     openingHours = (Day.entries - Day.Sunday).map { OpeningPeriod(it, open = "07:00", close = "17:00") },
 )
 
